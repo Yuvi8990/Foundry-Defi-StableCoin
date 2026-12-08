@@ -30,6 +30,7 @@ pragma solidity 0.8.34;
 import {DecentralizedStableCoin} from "../src/DecentralizedStableCoin.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol";
 
 /**
  * @title DSCEngine
@@ -64,8 +65,14 @@ contract DSCEngine is ReentrancyGuard {
     /*//////////////////////////////////////////////////////////////
                             STATE VARIABLES
     //////////////////////////////////////////////////////////////*/
+    uint256 private constant ADDITIONAL_FEED_PRECISION = 1e10;
+    uint256 private constant PRECISION = 1e18;
+
     mapping(address token => address priceFeed) private s_priceFeeds;
     mapping(address user => mapping(address token => uint256 amount)) private s_collateralDeposited;
+    mapping(address user => uint256 amountOfDscToMint) private s_DSCMinted;
+
+    address[] private s_collateralTokens;
 
     DecentralizedStableCoin private immutable i_dsc;
 
@@ -101,7 +108,10 @@ contract DSCEngine is ReentrancyGuard {
         //loop through token-addresses to update our mapping
         for (uint256 i = 0; i < tokenAddresses.length; i++) {
             s_priceFeeds[tokenAddresses[i]] = priceFeedAddresses[i];
+            s_collateralTokens.push(tokenAddresses[i]);
         }
+
+        i_dsc = DecentralizedStableCoin(dscAddress);
     }
 
     /*/////////////////////////////////////
@@ -133,7 +143,16 @@ contract DSCEngine is ReentrancyGuard {
 
     function redeemCollateral() external {}
 
-    function mintDSC() external {}
+    /**
+     * @notice follows CEI
+     * @param amountOfDscToMint The amount of decentralized stablecoin to mint
+     * @notice they must have more collateral value than minimum threshold
+     */
+    function mintDSC(uint256 amountOfDscToMint) external moreThanZero(amountOfDscToMint) nonReentrant {
+        s_DSCMinted[msg.sender] += amountOfDscToMint;
+        //if they minted too much(150WETH, 100DSC)
+        _revertIfHealthFactorIsBroken(msg.sender);
+    }
 
     function burnDSC() external {}
 
@@ -143,4 +162,49 @@ contract DSCEngine is ReentrancyGuard {
                VIEW FUNCTIONS
     /////////////////////////////////////*/
     function getHealthFactor() external view {}
+
+    /*/////////////////////////////////////
+       PRIVATE & INTERNAL VIEW FUNCTIONS
+    /////////////////////////////////////*/
+
+    function _getAccountInformation(address user)
+        private
+        view
+        returns (uint256 totalDscMinted, uint256 collateralValueInUsd)
+    {
+        totalDscMinted = s_DSCMinted[user];
+        collateralValueInUsd = getAccountCollateralValue(user);
+    }
+
+    /**
+     * Returns how close to liquidation a user is
+     * If a user goes below 1, then they can get liquidated
+     */
+    function _healthFactor(address user) private view returns (uint256) {
+        //we need to get total dsc minted and total collateral value of user
+        (uint256 totalDscMinted, uint256 collateralValueInUsd) = _getAccountInformation(user);
+    }
+
+    function _revertIfHealthFactorIsBroken(address user) internal view {}
+
+    /*/////////////////////////////////////
+       PUBLIC & INTERNAL VIEW FUNCTIONS
+    /////////////////////////////////////*/
+    function getAccountCollateralValue(address user) public view returns (uint256 totalCollateralValueInUsd) {
+        // loop through each collateral token, get the amount they have deposited, and map it to the price, to get the USD value
+        for (uint256 i = 0; i < s_collateralTokens.length; i++) {
+            address token = s_collateralTokens[i];
+            uint256 amount = s_collateralDeposited[user][token];
+            totalCollateralValueInUsd += getUsdValueOfToken(token, amount);
+        }
+        return totalCollateralValueInUsd;
+    }
+
+    function getUsdValueOfToken(address token, uint256 amount) public view returns (uint256) {
+        AggregatorV3Interface priceFeed = AggregatorV3Interface(s_priceFeeds[token]);
+        (, int256 price,,,) = priceFeed.latestRoundData();
+        // the return value will be the value*1e8 as chainlink usually does
+        // first we need to make the unit of precision from price vlaue to match 1e18 of amount, which in gwei
+        return ((uint256(price) * ADDITIONAL_FEED_PRECISION) * amount) / PRECISION;
+    }
 }
