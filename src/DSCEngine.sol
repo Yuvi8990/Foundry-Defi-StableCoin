@@ -195,12 +195,12 @@ contract DSCEngine is ReentrancyGuard {
         for (uint256 i = 0; i < s_collateralTokens.length; i++) {
             address token = s_collateralTokens[i];
             uint256 amount = s_collateralDeposited[user][token];
-            totalCollateralValueInUsd += getUsdValueOfToken(token, amount);
+            totalCollateralValueInUsd += getUsdValueOfCollateral(token, amount);
         }
         return totalCollateralValueInUsd;
     }
 
-    function getUsdValueOfToken(address token, uint256 amount) public view returns (uint256) {
+    function getUsdValueOfCollateral(address token, uint256 amount) public view returns (uint256) {
         AggregatorV3Interface priceFeed = AggregatorV3Interface(s_priceFeeds[token]);
         (, int256 price,,,) = priceFeed.latestRoundData();
         // the return value will be the value*1e8 as chainlink usually does
