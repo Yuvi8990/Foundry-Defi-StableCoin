@@ -122,7 +122,22 @@ contract DSCEngine is ReentrancyGuard {
     /*/////////////////////////////////////
               EXTERNAL FUNCTIONS
     /////////////////////////////////////*/
-    function depositCollateralAndMintDsc() external {}
+
+    /**
+     *
+     * @param tokenCollateralAddress The native-address of the token to deposit as collateral
+     * @param amountOfCollateral The amount of collateral to deposit
+     * @param amountOfDscToMint The amount of decentralized stablecoin to mint
+     * @notice This function deposits collateral and mint DSC in one transaction
+     */
+    function depositCollateralAndMintDsc(
+        address tokenCollateralAddress,
+        uint256 amountOfCollateral,
+        uint256 amountOfDscToMint
+    ) external {
+        depositCollateral(tokenCollateralAddress, amountOfCollateral);
+        mintDSC(amountOfDscToMint);
+    }
 
     /**
      * @notice follows CEI
@@ -130,7 +145,7 @@ contract DSCEngine is ReentrancyGuard {
      * @param amountOfCollateral - The amount of collateral to deposit
      */
     function depositCollateral(address tokenCollateralAddress, uint256 amountOfCollateral)
-        external
+        public
         moreThanZero(amountOfCollateral)
         isAllowedToken(tokenCollateralAddress)
         nonReentrant
@@ -153,7 +168,7 @@ contract DSCEngine is ReentrancyGuard {
      * @param amountOfDscToMint The amount of decentralized stablecoin to mint
      * @notice they must have more collateral value than minimum threshold
      */
-    function mintDSC(uint256 amountOfDscToMint) external moreThanZero(amountOfDscToMint) nonReentrant {
+    function mintDSC(uint256 amountOfDscToMint) public moreThanZero(amountOfDscToMint) nonReentrant {
         s_DSCMinted[msg.sender] += amountOfDscToMint;
         //if they minted too much(150WETH, 100DSC)
         _revertIfHealthFactorIsBroken(msg.sender);
@@ -216,8 +231,8 @@ contract DSCEngine is ReentrancyGuard {
         return totalCollateralValueInUsd;
     }
 
-    function getUsdValueOfCollateral(address token, uint256 amount) public view returns (uint256) {
-        AggregatorV3Interface priceFeed = AggregatorV3Interface(s_priceFeeds[token]);
+    function getUsdValueOfCollateral(address nativeToken, uint256 amount) public view returns (uint256) {
+        AggregatorV3Interface priceFeed = AggregatorV3Interface(s_priceFeeds[nativeToken]);
         (, int256 price,,,) = priceFeed.latestRoundData();
         // the return value will be the value*1e8 as chainlink usually does
         // first we need to make the unit of precision from price vlaue to match 1e18 of amount, which in gwei
