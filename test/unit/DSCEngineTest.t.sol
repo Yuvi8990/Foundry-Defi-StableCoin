@@ -51,7 +51,7 @@ contract DSCEngineTest is Test {
         ERC20Mock(weth).approve(address(engine), AMOUNT_COLLATERAL);
 
         vm.expectRevert(DSCEngine.DSCEngine__NeedsMoreThanZero.selector);
-        engine.depositCollateral(weth, 0);
-        vm.stopPrank;
+        engine.depositCollateral(weth, NULL_COLLATERAL);
+        vm.stopPrank();
     }
 }
