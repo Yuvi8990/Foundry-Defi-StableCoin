@@ -85,7 +85,7 @@ contract DSCEngine is ReentrancyGuard {
                                  EVENTS
     //////////////////////////////////////////////////////////////*/
     event CollateralDeposited(address indexed user, address indexed token, uint256 indexed amount);
-
+    event CollateralReedemed(address indexed user, address indexed token, uint256 indexed amount);
     /*//////////////////////////////////////////////////////////////
                                MODIFIERS
     //////////////////////////////////////////////////////////////*/
@@ -125,7 +125,7 @@ contract DSCEngine is ReentrancyGuard {
 
     /**
      *
-     * @param tokenCollateralAddress The native-address of the token to deposit as collateral
+     * @param tokenCollateralAddress The address of the "canonical token contract" for the token type to deposit as collateral
      * @param amountOfCollateral The amount of collateral to deposit
      * @param amountOfDscToMint The amount of decentralized stablecoin to mint
      * @notice This function deposits collateral and mint DSC in one transaction
@@ -159,9 +159,37 @@ contract DSCEngine is ReentrancyGuard {
         }
     }
 
-    function redeemCollateralForDsc() external {}
+    /**
+     * @param tokenCollateralAddress The address of the "canonical token contract" for the token type to deposit as collateral
+     * @param amountOfCollateral The amount of collateral to deposit
+     * @param amountofDscToBurn The amount of decentralized stablecoin to burn
+     * @notice This function burns DSC and redeems the underlying collateral at once
+     */
 
-    function redeemCollateral() external {}
+    function redeemCollateralForDsc(
+        address tokenCollateralAddress,
+        uint256 amountOfCollateral,
+        uint256 amountofDscToBurn
+    ) external {
+        burnDSC(amountofDscToBurn);
+        redeemCollateral(tokenCollateralAddress, amountOfCollateral);
+    }
+
+    function redeemCollateral(address tokenCollateralAddress, uint256 amountOfCollateral)
+        public
+        moreThanZero(amountOfCollateral)
+        nonReentrant
+    {
+        // here if the amount to withdraw exceeds the account balance, the solidity low-level will revert and throw an error
+        s_collateralDeposited[msg.sender][tokenCollateralAddress] -= amountOfCollateral;
+        emit CollateralReedemed(msg.sender, tokenCollateralAddress, amountOfCollateral);
+
+        bool success = IERC20(tokenCollateralAddress).transfer(msg.sender, amountOfCollateral);
+        if (!success) {
+            revert DSCEngine__TransferFailed();
+        }
+        _revertIfHealthFactorIsBroken(msg.sender);
+    }
 
     /**
      * @notice follows CEI
@@ -178,7 +206,15 @@ contract DSCEngine is ReentrancyGuard {
         }
     }
 
-    function burnDSC() external {}
+    function burnDSC(uint256 amount) public moreThanZero(amount) {
+        s_DSCMinted[msg.sender] -= amount;
+        bool success = i_dsc.transferFrom(msg.sender, address(this), amount);
+        if (!success) {
+            revert DSCEngine__TransferFailed();
+        }
+        i_dsc.burn(amount);
+        _revertIfHealthFactorIsBroken(msg.sender); //kinda unecessary
+    }
 
     function liquidate() external {}
 
