@@ -64,15 +64,17 @@ contract DSCEngine is ReentrancyGuard {
     error DSCEngine__BreaksHealthFactor(uint256 healthFactor);
     error DSCEngine__MintFailed();
     error DSCEngine__HealthFactorOk();
+    error DSCEngine__HealthFactorNotImproved();
 
     /*//////////////////////////////////////////////////////////////
                             STATE VARIABLES
     //////////////////////////////////////////////////////////////*/
     uint256 private constant ADDITIONAL_FEED_PRECISION = 1e10;
     uint256 private constant PRECISION = 1e18;
-    uint256 private constant LIQUIDATION_THRESHOLD = 50; //200% over-collateralized
+    uint256 private constant LIQUIDATION_THRESHOLD = 50;
     uint256 private constant LIQUIDATION_PRECISION = 100;
     uint256 private constant MIN_HEALTH_FACTOR = 1e18;
+    uint256 private constant LIQUIDATION_BONUS = 10;
 
     mapping(address token => address priceFeed) private s_priceFeeds;
     mapping(address user => mapping(address token => uint256 amount)) private s_collateralDeposited;
@@ -86,7 +88,10 @@ contract DSCEngine is ReentrancyGuard {
                                  EVENTS
     //////////////////////////////////////////////////////////////*/
     event CollateralDeposited(address indexed user, address indexed token, uint256 indexed amount);
-    event CollateralReedemed(address indexed user, address indexed token, uint256 indexed amount);
+    event CollateralReedemed(
+        address indexed redeemedFrom, address indexed redeemedTo, address indexed token, uint256 amount
+    );
+
     /*//////////////////////////////////////////////////////////////
                                MODIFIERS
     //////////////////////////////////////////////////////////////*/
@@ -167,7 +172,7 @@ contract DSCEngine is ReentrancyGuard {
      * @notice This function burns DSC and redeems the underlying collateral at once
      */
 
-    function redeemCollateralForDsc(
+    function redeemCollateralByBurningDsc(
         address tokenCollateralAddress,
         uint256 amountOfCollateral,
         uint256 amountofDscToBurn
@@ -181,14 +186,7 @@ contract DSCEngine is ReentrancyGuard {
         moreThanZero(amountOfCollateral)
         nonReentrant
     {
-        // here if the amount to withdraw exceeds the account balance, the solidity low-level will revert and throw an error
-        s_collateralDeposited[msg.sender][tokenCollateralAddress] -= amountOfCollateral;
-        emit CollateralReedemed(msg.sender, tokenCollateralAddress, amountOfCollateral);
-
-        bool success = IERC20(tokenCollateralAddress).transfer(msg.sender, amountOfCollateral);
-        if (!success) {
-            revert DSCEngine__TransferFailed();
-        }
+        _redeemCollateral(tokenCollateralAddress, amountOfCollateral, msg.sender, msg.sender);
         _revertIfHealthFactorIsBroken(msg.sender);
     }
 
@@ -208,17 +206,12 @@ contract DSCEngine is ReentrancyGuard {
     }
 
     function burnDSC(uint256 amount) public moreThanZero(amount) {
-        s_DSCMinted[msg.sender] -= amount;
-        bool success = i_dsc.transferFrom(msg.sender, address(this), amount);
-        if (!success) {
-            revert DSCEngine__TransferFailed();
-        }
-        i_dsc.burn(amount);
+        _burnDsc(amount, msg.sender, msg.sender);
         _revertIfHealthFactorIsBroken(msg.sender); //kinda unecessary
     }
 
     /**
-     * @param collateral The ERC20 collateral address (or the address of the canonical contract for token type) to liquidate from the user
+     * @param collateralTokenType The ERC20 collateral address (or the address of the canonical contract for token type) to liquidate from the user
      * @param user The user-address that broke the health factor
      * @param debtToCover The amount of DSC you want to burn to improve users health factor.
      * If someone is almost undercollateralized or is going to be, this helps us incentivize someone to liquidate their position!
@@ -230,7 +223,7 @@ contract DSCEngine is ReentrancyGuard {
      * Follows CEI
      *
      */
-    function liquidate(address collateral, address user, uint256 debtToCover)
+    function liquidate(address collateralTokenType, address user, uint256 debtToCover)
         external
         moreThanZero(debtToCover)
         nonReentrant
@@ -241,18 +234,63 @@ contract DSCEngine is ReentrancyGuard {
         }
         // Bad user: $140 ETH, $100 DSC
         // debtToCover = $100
-        // $100 of DSC == ??? ETH
-        uint256 tokenAmountFromDebtCovered = getTokenAmountFromUsd(collateral, debtToCover);
+        // $100 of DSC == ??? ETH //0.05 ETH
+        uint256 tokenAmountFromDebtCovered = getTokenAmountFromUsd(collateralTokenType, debtToCover);
+        // And we give them a 10% bonus, so we are giving the liquidator $110 worth of ETH for 100 DSC
+        // We should implement a feature to liquidate in the event the protocol is insolvent
+
+        //0.05 * 0.1 = 0.005. Getting a total of 0.055 ETH as a bonus
+        uint256 bonusCollateral = (tokenAmountFromDebtCovered * LIQUIDATION_BONUS) / LIQUIDATION_PRECISION;
+        uint256 totalCollateralToRedeem = tokenAmountFromDebtCovered + bonusCollateral;
+        _redeemCollateral(collateralTokenType, totalCollateralToRedeem, user, msg.sender);
+
+        //Now to burn the dsc
+        _burnDsc(debtToCover, user, msg.sender);
+
+        // Health factor checks for ensuring the safety of system
+        uint256 endingUserHealthFactor = _healthFactor(user);
+        if (endingUserHealthFactor <= startingUserHealthFactor) {
+            revert DSCEngine__HealthFactorNotImproved();
+        }
+        // Also all of this can also sway the liquidators health factor, so we need to check that also
+        _revertIfHealthFactorIsBroken(msg.sender);
     }
 
     /*/////////////////////////////////////
-               VIEW FUNCTIONS
+            VIEW/GET-ER FUNCTIONS
     /////////////////////////////////////*/
-    function getHealthFactor() external view {}
+    function getHealthFactor(address user) external view {
+        _healthFactor(user);
+    }
 
     /*/////////////////////////////////////
        PRIVATE & INTERNAL VIEW FUNCTIONS
     /////////////////////////////////////*/
+
+    /**
+     * @dev Low-level internal function, do not call unless the function calling it
+     * is checking for the health factor
+     */
+    function _burnDsc(uint256 amountDscToBurn, address debtHolder, address dscPayer) private {
+        s_DSCMinted[debtHolder] -= amountDscToBurn;
+        bool success = i_dsc.transferFrom(dscPayer, address(this), amountDscToBurn);
+        if (!success) {
+            revert DSCEngine__TransferFailed();
+        }
+        i_dsc.burn(amountDscToBurn);
+    }
+
+    function _redeemCollateral(address tokenCollateralAddress, uint256 amountOfCollateral, address from, address to)
+        private
+    {
+        s_collateralDeposited[from][tokenCollateralAddress] -= amountOfCollateral;
+        emit CollateralReedemed(from, to, tokenCollateralAddress, amountOfCollateral);
+
+        bool success = IERC20(tokenCollateralAddress).transfer(to, amountOfCollateral);
+        if (!success) {
+            revert DSCEngine__TransferFailed();
+        }
+    }
 
     function _getAccountInformation(address user)
         private
