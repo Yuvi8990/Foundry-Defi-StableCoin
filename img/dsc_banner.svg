@@ -1,0 +1,377 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" width="1000" height="320" role="img" aria-label="Decentralized StableCoin (DSC) — 200% Overcollateralized DeFi Engine">
+  <defs>
+    <linearGradient id="b_bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0E1014" />
+      <stop offset="55%" stop-color="#090A0D" />
+      <stop offset="100%" stop-color="#0D0C0A" />
+    </linearGradient>
+
+    <radialGradient id="b_ambGold" cx="12%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#C9A562" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#C9A562" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="b_ambIris" cx="89%" cy="46%" r="28%">
+      <stop offset="0%" stop-color="#EBD5A7" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#C9A562" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="b_borderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6F572D" />
+      <stop offset="28%" stop-color="#EBD5A7" />
+      <stop offset="65%" stop-color="#8E713B" />
+      <stop offset="100%" stop-color="#5A4624" />
+    </linearGradient>
+
+    <linearGradient id="b_goldRim" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F6E6BF" />
+      <stop offset="30%" stop-color="#C9A562" />
+      <stop offset="65%" stop-color="#7C6131" />
+      <stop offset="100%" stop-color="#E2C383" />
+    </linearGradient>
+
+    <radialGradient id="b_coinFace" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#221E17" />
+      <stop offset="58%" stop-color="#11100E" />
+      <stop offset="100%" stop-color="#070709" />
+    </radialGradient>
+
+    <radialGradient id="b_coinHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#EBD5A7" stop-opacity="0.28" />
+      <stop offset="55%" stop-color="#C9A562" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#C9A562" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="b_barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#705526" />
+      <stop offset="48%" stop-color="#C9A562" />
+      <stop offset="78%" stop-color="#EBD5A7" />
+      <stop offset="100%" stop-color="#52B788" />
+    </linearGradient>
+
+    <linearGradient id="b_sheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FFF5D9" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="b_bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22252C" />
+      <stop offset="60%" stop-color="#121419" />
+      <stop offset="100%" stop-color="#2E261A" />
+    </linearGradient>
+
+    <radialGradient id="b_irisCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF0C4" />
+      <stop offset="42%" stop-color="#C9A562" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#0B0C0F" stop-opacity="0" />
+    </radialGradient>
+
+    <clipPath id="b_frameClip">
+      <rect x="12" y="12" width="976" height="296" rx="18" />
+    </clipPath>
+
+    <clipPath id="b_coinClip">
+      <circle cx="110" cy="154" r="54" />
+    </clipPath>
+
+    <clipPath id="b_barClip">
+      <rect x="212" y="218" width="440" height="14" rx="7" />
+    </clipPath>
+
+    <clipPath id="b_irisClip">
+      <circle cx="888" cy="148" r="47" />
+    </clipPath>
+
+    <style>
+      .b_mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .b_sans { font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; }
+
+      .b_orbitRing {
+        transform-origin: 0px 0px;
+        animation: b_spinSlow 36s linear infinite;
+      }
+      @keyframes b_spinSlow {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+      }
+
+      .b_coinGlint {
+        animation: b_glintSweep 6.5s ease-in-out infinite;
+      }
+      @keyframes b_glintSweep {
+        0%, 20%  { transform: translateX(-160px); opacity: 0; }
+        35%      { opacity: 0.55; }
+        55%      { transform: translateX(160px); opacity: 0; }
+        100%     { transform: translateX(160px); opacity: 0; }
+      }
+
+      .b_barMove {
+        animation: b_solvencyMove 7.2s ease-in-out infinite;
+      }
+      @keyframes b_solvencyMove {
+        0%   { transform: translateX(-165px); }
+        28%  { transform: translateX(-118px); }
+        58%  { transform: translateX(-196px); }
+        78%  { transform: translateX(-152px); }
+        100% { transform: translateX(-165px); }
+      }
+
+      .b_sheenMove {
+        animation: b_sheenSlide 3.8s linear infinite;
+      }
+      @keyframes b_sheenSlide {
+        0%   { transform: translateX(-120px); }
+        100% { transform: translateX(520px); }
+      }
+
+      .b_needle {
+        transform-origin: 0px 0px;
+        animation: b_needleOsc 7.2s ease-in-out infinite;
+      }
+      @keyframes b_needleOsc {
+        0%   { transform: rotate(22deg); }
+        28%  { transform: rotate(48deg); }
+        58%  { transform: rotate(4deg); }
+        78%  { transform: rotate(29deg); }
+        100% { transform: rotate(22deg); }
+      }
+
+      .b_statusDot {
+        animation: b_pulseDot 2.4s ease-in-out infinite;
+      }
+      @keyframes b_pulseDot {
+        0%, 100% { opacity: 1; }
+        50%      { opacity: 0.45; }
+      }
+
+      .b_blade {
+        transform-origin: 0px 0px;
+        animation: b_irisPeek 5.4s ease-in-out infinite;
+      }
+      @keyframes b_irisPeek {
+        0%, 42%  { transform: rotate(0deg); }
+        56%      { transform: rotate(-16deg); }
+        70%      { transform: rotate(-16deg); }
+        86%, 100%{ transform: rotate(0deg); }
+      }
+
+      .b_irisCorePulse {
+        animation: b_coreGlow 5.4s ease-in-out infinite;
+      }
+      @keyframes b_coreGlow {
+        0%, 42%  { opacity: 0.25; }
+        58%, 68% { opacity: 0.95; }
+        86%, 100%{ opacity: 0.25; }
+      }
+
+      .b_rippleA {
+        transform-origin: 0px 0px;
+        animation: b_rippleExp 3.8s ease-out infinite;
+      }
+      .b_rippleB {
+        transform-origin: 0px 0px;
+        animation: b_rippleExp 3.8s ease-out infinite 1.9s;
+      }
+      @keyframes b_rippleExp {
+        0%   { transform: scale(0.92); opacity: 0.55; }
+        100% { transform: scale(1.36); opacity: 0; }
+      }
+
+      .b_latchFloat {
+        animation: b_latchBreath 2.6s ease-in-out infinite;
+      }
+      @keyframes b_latchBreath {
+        0%, 100% { transform: translateY(0px); }
+        50%      { transform: translateY(3.5px); }
+      }
+
+      .b_topSweep {
+        animation: b_rimSlide 8s linear infinite;
+      }
+      @keyframes b_rimSlide {
+        0%   { transform: translateX(-260px); }
+        100% { transform: translateX(1240px); }
+      }
+    </style>
+  </defs>
+
+  
+  <rect x="0" y="0" width="1000" height="320" fill="#050608" />
+  <rect x="12" y="12" width="976" height="296" rx="18" fill="url(#b_bgGrad)" />
+
+  <g clip-path="url(#b_frameClip)">
+    <rect x="12" y="12" width="976" height="296" fill="url(#b_ambGold)" />
+    <rect x="12" y="12" width="976" height="296" fill="url(#b_ambIris)" />
+
+    
+    <g stroke="#C9A562" stroke-opacity="0.045" stroke-width="0.75">
+      <line x1="12" y1="86" x2="988" y2="86" />
+      <line x1="12" y1="160" x2="988" y2="160" />
+      <line x1="12" y1="234" x2="988" y2="234" />
+      <line x1="196" y1="12" x2="196" y2="308" />
+      <line x1="670" y1="12" x2="670" y2="308" />
+      <line x1="808" y1="12" x2="808" y2="308" />
+    </g>
+
+    
+    <g class="b_topSweep">
+      <rect x="0" y="12" width="220" height="2.2" fill="url(#b_sheenGrad)" />
+    </g>
+
+    
+    <g stroke="#C9A562" stroke-opacity="0.35" stroke-width="1">
+      <path d="M 28 38 L 28 28 L 38 28" fill="none" />
+      <path d="M 972 38 L 972 28 L 962 28" fill="none" />
+      <path d="M 28 282 L 28 292 L 38 292" fill="none" />
+      <path d="M 972 282 L 972 292 L 962 292" fill="none" />
+    </g>
+  </g>
+
+  <rect x="12" y="12" width="976" height="296" rx="18" fill="none" stroke="url(#b_borderGrad)" stroke-width="1.25" />
+  <rect x="18" y="18" width="964" height="284" rx="14" fill="none" stroke="#2A261D" stroke-width="0.75" />
+
+  
+  <circle cx="110" cy="154" r="88" fill="url(#b_coinHalo)" />
+  <g transform="translate(110 154)">
+    <g class="b_orbitRing">
+      <circle cx="0" cy="0" r="76" fill="none" stroke="#C9A562" stroke-opacity="0.48" stroke-width="1.2" stroke-dasharray="5 9" />
+      <circle cx="76" cy="0" r="2.6" fill="#EBD5A7" />
+      <circle cx="-76" cy="0" r="2" fill="#8E713B" />
+    </g>
+  </g>
+  <circle cx="110" cy="154" r="68" fill="url(#b_goldRim)" />
+  <circle cx="110" cy="154" r="63.5" fill="none" stroke="#5A4624" stroke-width="5" stroke-dasharray="1.8 4.85" stroke-opacity="0.72" />
+  <circle cx="110" cy="154" r="59" fill="none" stroke="#F6E6BF" stroke-width="0.9" stroke-opacity="0.5" />
+  <circle cx="110" cy="154" r="54" fill="url(#b_coinFace)" />
+  <circle cx="110" cy="154" r="48" fill="none" stroke="#C9A562" stroke-width="0.9" stroke-opacity="0.48" />
+  <circle cx="110" cy="154" r="43" fill="none" stroke="#C9A562" stroke-width="0.6" stroke-dasharray="2 3.5" stroke-opacity="0.35" />
+
+  <g clip-path="url(#b_coinClip)">
+    <g class="b_coinGlint">
+      <polygon points="80,88 122,88 94,220 52,220" fill="url(#b_sheenGrad)" />
+    </g>
+  </g>
+
+  <text x="110" y="148" text-anchor="middle" class="b_sans" font-size="42" font-weight="700" fill="url(#b_goldRim)">$</text>
+  <text x="110" y="176" text-anchor="middle" class="b_mono" font-size="18" font-weight="700" letter-spacing="4" fill="#F2E4C4">DSC</text>
+  <text x="110" y="191" text-anchor="middle" class="b_mono" font-size="7.5" letter-spacing="1.6" fill="#A8936A">1.00 USD</text>
+
+  
+  <text x="212" y="64" class="b_mono" font-size="10.5" letter-spacing="2.4" fill="#C9A562">FOUNDRY DEFI  •  SOLIDITY 0.8.34  •  EXOGENOUS CDP</text>
+  <text x="212" y="110" class="b_sans" font-size="35" font-weight="700" letter-spacing="-0.4" fill="#F4EDE0">Decentralized StableCoin</text>
+  <text x="212" y="135" class="b_sans" font-size="13" fill="#9E9689">200% overcollateralized engine backed by WETH &amp; WBTC via Chainlink</text>
+
+  
+  <g transform="translate(212 152)">
+    <rect x="0" y="0" width="90" height="24" rx="12" fill="#14171D" stroke="#302A1E" stroke-width="1" />
+    <circle cx="13" cy="12" r="3" fill="#52B788" class="b_statusDot" />
+    <text x="23" y="15.5" class="b_mono" font-size="9.5" fill="#E6DAC1">PEG $1.00</text>
+
+    <rect x="98" y="0" width="96" height="24" rx="12" fill="#14171D" stroke="#3D321F" stroke-width="1" />
+    <text x="146" y="15.5" text-anchor="middle" class="b_mono" font-size="9.5" fill="#EBD5A7">FLOOR 200%</text>
+
+    <rect x="202" y="0" width="96" height="24" rx="12" fill="#14171D" stroke="#302A1E" stroke-width="1" />
+    <text x="250" y="15.5" text-anchor="middle" class="b_mono" font-size="9.5" fill="#D5CCB8">BONUS +10%</text>
+
+    <rect x="306" y="0" width="110" height="24" rx="12" fill="#14171D" stroke="#302A1E" stroke-width="1" />
+    <text x="361" y="15.5" text-anchor="middle" class="b_mono" font-size="9.5" fill="#9FB8C9">ORACLE 3H MAX</text>
+  </g>
+
+  
+  <text x="212" y="207" class="b_mono" font-size="9.5" letter-spacing="1.4" fill="#9D9587">COLLATERALIZATION RATIO</text>
+  <text x="652" y="207" text-anchor="end" class="b_mono" font-size="9.5" letter-spacing="1" fill="#EBD5A7">200% MIN  |  250% TARGET</text>
+
+  <rect x="212" y="218" width="440" height="14" rx="7" fill="#15181F" stroke="#2F291E" stroke-width="1" />
+
+  <g clip-path="url(#b_barClip)">
+    <g class="b_barMove">
+      <rect x="212" y="218" width="440" height="14" rx="7" fill="url(#b_barGrad)" />
+      <rect x="644" y="218" width="8" height="14" rx="3" fill="#FFF3D1" />
+    </g>
+    <g class="b_sheenMove">
+      <polygon points="180,214 275,214 252,236 157,236" fill="url(#b_sheenGrad)" />
+    </g>
+  </g>
+
+  
+  <line x1="432" y1="212" x2="432" y2="238" stroke="#F6E6BF" stroke-width="1.6" />
+  <circle cx="432" cy="212" r="2.1" fill="#F6E6BF" />
+  <g class="b_mono" font-size="8.5" fill="#746D61">
+    <text x="212" y="247">0%</text>
+    <text x="322" y="247" text-anchor="middle">100%</text>
+    <text x="432" y="249" text-anchor="middle" fill="#EBD5A7" font-weight="700">200% MIN</text>
+    <text x="542" y="247" text-anchor="middle">300%</text>
+    <text x="652" y="247" text-anchor="end">400%</text>
+  </g>
+
+  <text x="212" y="274" class="b_mono" font-size="9.5" fill="#8C8577">1.0 WETH @ $2,500   →   $2,500 COLLATERAL   •   1,000 DSC DEBT</text>
+
+  
+  <line x1="670" y1="54" x2="670" y2="266" stroke="#28241C" stroke-width="1" />
+
+  
+  <g transform="translate(738 148)">
+    <circle cx="0" cy="0" r="56" fill="#0F1115" stroke="#3B3221" stroke-width="1.2" />
+    <circle cx="0" cy="0" r="50" fill="none" stroke="#26221A" stroke-width="0.8" />
+
+    
+    <path d="M -31 31 A 44 44 0 0 1 0 -44" fill="none" stroke="#C84B4B" stroke-width="3.6" stroke-linecap="round" stroke-opacity="0.72" />
+    
+    <path d="M 0 -44 A 44 44 0 0 1 31 31" fill="none" stroke="#52B788" stroke-width="3.6" stroke-linecap="round" stroke-opacity="0.88" />
+
+    
+    <line x1="-25" y1="25" x2="-30" y2="30" stroke="#C84B4B" stroke-width="1.2" />
+    <line x1="0" y1="-36" x2="0" y2="-45" stroke="#F6E6BF" stroke-width="1.5" />
+    <line x1="25" y1="25" x2="30" y2="30" stroke="#52B788" stroke-width="1.2" />
+    <line x1="-36" y1="0" x2="-43" y2="0" stroke="#7A7265" stroke-width="1" />
+    <line x1="36" y1="0" x2="43" y2="0" stroke="#7A7265" stroke-width="1" />
+
+    
+    <g class="b_needle">
+      <line x1="0" y1="8" x2="0" y2="-36" stroke="#EBD5A7" stroke-width="2.1" stroke-linecap="round" />
+      <polygon points="0,-40 -3,-31 3,-31" fill="#F6E6BF" />
+    </g>
+    <circle cx="0" cy="0" r="5" fill="#C9A562" stroke="#0A0B0D" stroke-width="1.6" />
+  </g>
+  <text x="738" y="185" text-anchor="middle" class="b_mono" font-size="8" letter-spacing="1.2" fill="#8E8678">HF</text>
+  <text x="738" y="226" text-anchor="middle" class="b_mono" font-size="13" font-weight="700" fill="#EBD5A7">1.25×</text>
+  <text x="738" y="244" text-anchor="middle" class="b_mono" font-size="8.5" letter-spacing="1.4" fill="#52B788">● SOLVENT</text>
+
+  
+  <line x1="808" y1="54" x2="808" y2="266" stroke="#28241C" stroke-width="1" />
+
+  
+  <g transform="translate(888 148)">
+    <circle cx="0" cy="0" r="54" fill="none" stroke="#EBD5A7" stroke-width="1" class="b_rippleA" />
+    <circle cx="0" cy="0" r="54" fill="none" stroke="#C9A562" stroke-width="0.9" class="b_rippleB" />
+    <circle cx="0" cy="0" r="54" fill="#0D0F13" stroke="url(#b_goldRim)" stroke-width="1.8" />
+    <circle cx="0" cy="0" r="49" fill="none" stroke="#5A4624" stroke-width="3" stroke-dasharray="1.5 4.2" />
+    <circle cx="0" cy="0" r="47" fill="#07080A" />
+    <circle cx="0" cy="0" r="44" fill="url(#b_irisCore)" class="b_irisCorePulse" />
+    
+    <polygon points="0,-16 11,0 0,16 -11,0" fill="none" stroke="#FFF3D1" stroke-width="1.2" class="b_irisCorePulse" />
+  </g>
+
+  <g clip-path="url(#b_irisClip)">
+    <g transform="translate(888 148)">
+      <g transform="rotate(0)"><g class="b_blade"><path d="M 0 -2 L 49 -4 L 30 -44 L 0 -10 Z" fill="url(#b_bladeGrad)" stroke="#C9A562" stroke-width="0.9" stroke-opacity="0.7" /></g></g>
+      <g transform="rotate(60)"><g class="b_blade"><path d="M 0 -2 L 49 -4 L 30 -44 L 0 -10 Z" fill="url(#b_bladeGrad)" stroke="#C9A562" stroke-width="0.9" stroke-opacity="0.7" /></g></g>
+      <g transform="rotate(120)"><g class="b_blade"><path d="M 0 -2 L 49 -4 L 30 -44 L 0 -10 Z" fill="url(#b_bladeGrad)" stroke="#C9A562" stroke-width="0.9" stroke-opacity="0.7" /></g></g>
+      <g transform="rotate(180)"><g class="b_blade"><path d="M 0 -2 L 49 -4 L 30 -44 L 0 -10 Z" fill="url(#b_bladeGrad)" stroke="#C9A562" stroke-width="0.9" stroke-opacity="0.7" /></g></g>
+      <g transform="rotate(240)"><g class="b_blade"><path d="M 0 -2 L 49 -4 L 30 -44 L 0 -10 Z" fill="url(#b_bladeGrad)" stroke="#C9A562" stroke-width="0.9" stroke-opacity="0.7" /></g></g>
+      <g transform="rotate(300)"><g class="b_blade"><path d="M 0 -2 L 49 -4 L 30 -44 L 0 -10 Z" fill="url(#b_bladeGrad)" stroke="#C9A562" stroke-width="0.9" stroke-opacity="0.7" /></g></g>
+    </g>
+  </g>
+  <circle cx="888" cy="148" r="4.5" fill="#0B0C0F" stroke="#EBD5A7" stroke-width="1.2" />
+  <circle cx="888" cy="148" r="1.7" fill="#EBD5A7" class="b_statusDot" />
+
+  <text x="888" y="226" text-anchor="middle" class="b_mono" font-size="9" letter-spacing="2" fill="#C9A562">VAULT II</text>
+  <text x="888" y="242" text-anchor="middle" class="b_mono" font-size="8" letter-spacing="1.2" fill="#7D7568">SEALED • 0x200</text>
+
+  
+  <g class="b_latchFloat">
+    <rect x="468" y="294" width="64" height="16" rx="8" fill="#13151B" stroke="#C9A562" stroke-width="1" stroke-opacity="0.7" />
+    <path d="M 493 300.5 L 500 306 L 507 300.5" fill="none" stroke="#EBD5A7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>
