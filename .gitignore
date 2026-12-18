@@ -11,8 +11,10 @@ out/
 /broadcast/*/31337/
 /broadcast/**/dry-run/
 
-# Docs
-docs/
+# Docs (allow GitHub Pages interactive simulator while ignoring generated forge docs)
+docs/*
+!docs/index.html
+!docs/.nojekyll
 
 # Dotenv file
 .env

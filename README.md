@@ -1,12 +1,10 @@
 <div align="center">
-  <!-- Interactive Click-to-Reveal Banner: place exported SVGs in ./img/ -->
-  <details>
-    <summary style="list-style: none; cursor: pointer;">
-      <img src="./img/dsc_banner.svg" alt="Decentralized StableCoin (DSC) — 200% Overcollateralized DeFi Engine" width="100%" />
-    </summary>
-    <br />
-    <img src="./img/dsc_vault_secret.svg" alt="Hidden Vault Chamber — 2:1 Balance Scale & MEV Liquidator Shark" width="100%" />
-  </details>
+  <!-- Unified Live-Synced SVG Showcase (links straight to the interactive Chainlink slider & vault simulator on GitHub Pages) -->
+  <a href="https://yuvi8990.github.io/Foundry-Defi-StableCoin/" target="_blank">
+    <img src="./img/dsc_showcase.svg" alt="Decentralized StableCoin (DSC) — 200% Overcollateralized Engine & Live Simulator (Click to launch interactive controls)" width="100%" />
+  </a>
+  <br />
+  <sub><b>Interactive Simulator:</b> <a href="https://yuvi8990.github.io/Foundry-Defi-StableCoin/">Drag the Chainlink WETH/USD price bar, tilt the 2:1 balance scale &amp; test MEV liquidations live &rarr;</a></sub>
 </div>
 
 <br />
