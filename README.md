@@ -19,7 +19,20 @@
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
 **Author & Technical Notes:** Yuvraj Singh  
-**Course Reference:** All code, tests, and explanations are written by me, built with guidance from Patrick Collins' **Cyfrin Updraft — Advanced Foundry (DeFi StableCoin)** course.
+**Course Reference:** All smart contracts, tests, and technical notes are written by me, built with guidance from Patrick Collins' **Cyfrin Updraft — Advanced Foundry (DeFi StableCoin)** curriculum.
+
+> **Why This Matters (In Plain English):** Stablecoins usually stay pegged to `$1` either because a company promises bank reserves exist (*fiat-backed*) or because complex monetary policy tries to defend the peg. This project implements a purely transparent, rule-based vault on Ethereum: to print **`$1`** of **`DSC`**, you must lock at least **`$2`** of volatile crypto (`WETH`/`WBTC`). If market prices crash toward that threshold, anyone can step in, pay down the debt, and claim discounted collateral — defending the `$1` peg mathematically without a central bank.
+
+<details>
+<summary><strong>🛠️ What I Built &amp; Investigated Beyond the Course (Interactive Lab + Deep Audits)</strong></summary>
+
+<br />
+
+* **Interactive Solvency &amp; Liquidation Lab ([Launch Live Simulator](https://yuvi8990.github.io/Foundry-Defi-StableCoin/)):** Designed a zero-dependency HTML/SVG/JS simulator (`docs/index.html`) + synchronized SVG showcase (`img/dsc_showcase.svg`) wired directly to `DSCEngine.sol`'s Health Factor and `2:1` balance-scale physics so anyone can stress-test market crashes visually.
+* **Custom Edge-Case Engineering (`DSCEngineTest.t.sol`):** Authored `29` isolated Foundry unit tests including failure injection via `vm.mockCall`, forced `ERC20` mint failures (`MockFailedMintDSC`), and the **`105%` partial-liquidation Health Factor trap** (`DSCEngine__HealthFactorNotImproved`).
+* **EVM &amp; Fixed-Point Reasoning:** Diagnosed and documented why `_calculateHealthFactor` requires a zero-debt `type(uint256).max` guard, why `depositCollateralAndMintDsc` omits `nonReentrant`, and how `multiply-before-divide` precision scaling avoids silent truncation.
+
+</details>
 
 ---
 
@@ -31,7 +44,7 @@
 4. [Interactive Math Walkthroughs (Click to Expand)](#4-interactive-math-walkthroughs-click-to-expand)
 5. [Deep Dive: EVM Internals, Math & Security](#5-deep-dive-evm-internals-math--security)
 6. [Honest Audit: Known Protocol Limitations](#6-honest-audit-known-protocol-limitations)
-7. [Tests & Gas Report (`29` Unit Tests + Stateful Fuzzing)](#7-tests--gas-report-29-unit-tests--stateful-fuzzing)
+7. [Tests & Gas Report (`29` Unit Tests + Fuzzing Roadmap)](#7-tests--gas-report-29-unit-tests--fuzzing-roadmap)
 8. [Repository Layout & Quickstart Commands](#8-repository-layout--quickstart-commands)
 
 ---
@@ -106,7 +119,7 @@
                                                        v
                                   +------------------------------------------+
                                   |  Chainlink AggregatorV3Interface         |
-                                  |  (+ OracleLib 3h staleness check)        |
+                                  |  (+ Planned OracleLib 3h staleness check)|
                                   +------------------------------------------+
 ```
 
@@ -148,12 +161,12 @@ flowchart TD
     L2 -- "No (HF >= 1e18)" --> R1["Revert: DSCEngine__HealthFactorOk()"]
     L2 -- "Yes (Undercollateralized)" --> L3["Convert debtToCover USD into collateral tokens via Chainlink"]
     L3 --> L4["Add 10% Liquidation Bonus: totalCollateral = base + (base * 10 / 100)"]
-    L4 --> L5["Burn liquidator's DSC on behalf of user (_burnDsc)"]
-    L5 --> L6["Send seized collateral + 10% bonus to liquidator (_redeemCollateral)"]
+    L4 --> L5["Seize collateral + 10% bonus to liquidator (_redeemCollateral)"]
+    L5 --> L6["Burn liquidator's DSC on behalf of user (_burnDsc)"]
     L6 --> L7{"Is endingUserHF > startingUserHF?"}
     L7 -- "No" --> R2["Revert: DSCEngine__HealthFactorNotImproved()"]
     L7 -- "Yes" --> L8["Check _revertIfHealthFactorIsBroken(msg.sender)"]
-    L8 --> L9["Liquidation Complete — Bad Debt Cleared"]
+    L8 --> L9["Liquidation Complete — Debt Covered & Collateral Seized"]
 ```
 
 ---
@@ -207,7 +220,7 @@ Click any scenario below to trace the exact numbers through `DSCEngine.sol`:
 * Suppose a liquidator tries to cover only **`$500` DSC** (a partial liquidation).
 * Because the liquidator takes `$500` + `10%` bonus = **`$550`** worth of ETH, the user is left with `$1,050 - $550 = $500` of ETH backing `$500` of remaining debt (`100%` collateralization).
 * **Ending Health Factor:** `($500 × 50 / 100) / $500 = 0.50` — **worse than the starting `0.525`!**
-* **Result:** `DSCEngine` catches `endingUserHealthFactor <= startingUserHealthFactor` and reverts with `DSCEngine__HealthFactorNotImproved()` (verified directly in `testMustImproveHealthFactorOnLiquidation`).
+* **Result:** `DSCEngine` catches `endingUserHealthFactor <= startingUserHealthFactor` and reverts with `DSCEngine__HealthFactorNotImproved()` (same `105%` crash / `50%` partial-cover ratio tested at `10×` scale in `testMustImproveHealthFactorOnLiquidation`).
 
 </details>
 
@@ -246,7 +259,7 @@ Every minimalist DeFi protocol makes trade-offs. Here are four real limitations 
 2. **No Stability Fees or Peg Stability Module (PSM):**  
    Unlike MakerDAO/Sky, `DSC` charges `0%` borrow interest and has no USDC/fiat PSM. If secondary-market demand pushes `DSC` off `$1.00`, the protocol relies purely on mint/redeem arbitrage rather than monetary-policy rate adjustments.
 3. **Oracle Freeze Risk & Missing L2 / Negative-Price Checks:**  
-   Even with `OracleLib`'s `3 hours` (`10,800s`) staleness check, a frozen Chainlink feed halts minting, redemptions, and liquidations (`OracleLib__StalePrice`) because there is no fallback oracle. The engine also assumes `price > 0` and has no L2 sequencer uptime check.
+   Even with a `3 hours` (`10,800s`) Chainlink staleness guard (tracked under planned `OracleLib.sol`), a frozen oracle feed halts minting, redemptions, and liquidations (`OracleLib__StalePrice`) because there is no fallback oracle. Current `DSCEngine.sol` directly reads `latestRoundData()`, assumes `price > 0`, and lacks an L2 sequencer uptime check.
 4. **Fixed Collateral List, 18-Decimal Assumption & `burnFrom()` Gap:**  
    * `s_collateralTokens` is fixed at deployment; adding new collaterals requires redeploying, and looping through too many tokens raises gas in `getAccountCollateralValue()`.
    * `getUsdValueOfCollateral` and `getTokenAmountFromUsd` assume `18`-decimal ERC-20 collateral tokens. On Mainnet, real `WBTC` uses **`8` decimals**, so production deployment would need per-token decimal normalization.
@@ -254,7 +267,7 @@ Every minimalist DeFi protocol makes trade-offs. Here are four real limitations 
 
 ---
 
-## 7. Tests & Gas Report (`29` Unit Tests + Stateful Fuzzing)
+## 7. Tests & Gas Report (`29` Unit Tests + Fuzzing Roadmap)
 
 ### Test Suite Inventory
 
@@ -357,11 +370,6 @@ getAccountCollateralValue          46,012  █████████
 
 ```text
 Foundry-Defi-StableCoin/
-├── Design.md
-├── foundry.toml
-├── img/
-│   ├── dsc_banner.svg                    # Interactive header banner
-│   └── dsc_vault_secret.svg              # Hidden vault chamber revealed on click
 ├── src/
 │   ├── DecentralizedStableCoin.sol       # ERC20Burnable + Ownable token (owned by DSCEngine)
 │   ├── DSCEngine.sol                     # Core CDP vault, collateral accounting, mint/burn, liquidation
@@ -370,15 +378,21 @@ Foundry-Defi-StableCoin/
 ├── script/
 │   ├── DeployDSC.s.sol                   # Deploys DSC + DSCEngine & transfers ownership to DSCEngine
 │   └── HelperConfig.s.sol                # Auto-selects Sepolia feeds/tokens or deploys local mocks
-└── test/
-    ├── mocks/
-    │   ├── MockV3Aggregator.sol          # Local Chainlink price feed simulator
-    │   └── MockDSC-FailedMint.sol        # Mock token returning false on mint()
-    ├── unit/
-    │   └── DSCEngineTest.t.sol           # 29 unit tests covering full engine surface
-    └── invariant/
-        ├── Handler.t.sol                 # [Planned] Bounded stateful fuzz actor
-        └── InvariantsTest.t.sol          # [Planned] Protocol solvency & getter invariants
+├── test/
+│   ├── mocks/
+│   │   ├── MockV3Aggregator.sol          # Local Chainlink price feed simulator
+│   │   └── MockDSC-FailedMint.sol        # Mock token returning false on mint()
+│   ├── unit/
+│   │   └── DSCEngineTest.t.sol           # 29 unit tests covering full engine surface
+│   └── invariant/
+│       ├── Handler.t.sol                 # [Planned] Bounded stateful fuzz actor (currently stubbed)
+│       └── InvariantsTest.t.sol          # [Planned] Protocol solvency & getter invariants (setUp only)
+├── docs/index.html                       # Live interactive Chainlink simulator (GitHub Pages)
+├── img/dsc_showcase.svg                  # Unified live-synced README showcase banner (+ SVG assets)
+├── .github/workflows/test.yml            # CI: forge fmt, forge build --sizes, forge test
+├── Design.md                             # Concise protocol design notes
+├── foundry.toml                          # Solc config, remappings & invariant test settings
+└── LICENSE                               # MIT License
 ```
 
 <details>
@@ -388,12 +402,12 @@ Foundry-Defi-StableCoin/
 
 * **`DecentralizedStableCoin.sol`:**
   * Functions: `mint(address _to, uint256 _amount)` (`onlyOwner`), `burn(uint256 _amount)` (`override onlyOwner`)
-  * Custom Errors (3): `MustBeMoreThanZero`, `BurnAmountExceedsBalance`, `ZeroAddressNotApplicable`
+  * Custom Errors (3): `DecentralizedStableCoin__MustBeMoreThanZero`, `DecentralizedStableCoin__BurnAmountExceedsBalance`, `DecentralizedStableCoin__ZeroAddressNotApplicable`
 * **`DSCEngine.sol`:**
   * Core Actions: `depositCollateralAndMintDsc`, `depositCollateral`, `redeemCollateralByBurningDsc`, `redeemCollateral`, `mintDSC`, `burnDSC`, `liquidate`
   * Internal Helpers: `_burnDsc`, `_redeemCollateral`, `_getAccountInformation`, `_healthFactor`, `_calculateHealthFactor`, `_revertIfHealthFactorIsBroken`
   * View Getters: `getHealthFactor`, `getAccountinfo`, `calculateHealthFactor`, `getTokenAmountFromUsd`, `getAccountCollateralValue`, `getUsdValueOfCollateral`, `getCollateralBalanceOfUser`, `getCollateralTokens`, `getCollateralTokenPriceFeed`, `getLiquidationThreshold`, `getLiquidationBonus`, `getLiquidationPrecision`, `getMinHealthFactor`, `getPrecision`, `getDsc`
-  * Custom Errors (8): `NeedsMoreThanZero`, `TokenAddressesAndPriceFeedAddressesMustBeSameLength`, `NotAllowedToken`, `TransferFailed`, `BreaksHealthFactor(uint256)`, `MintFailed`, `HealthFactorOk`, `HealthFactorNotImproved`
+  * Custom Errors (8): `DSCEngine__NeedsMoreThanZero`, `DSCEngine__TokenAddressesAndPriceFeedAddressesMustBeSameLength`, `DSCEngine__NotAllowedToken`, `DSCEngine__TransferFailed`, `DSCEngine__BreaksHealthFactor(uint256)`, `DSCEngine__MintFailed`, `DSCEngine__HealthFactorOk`, `DSCEngine__HealthFactorNotImproved`
 
 </details>
 
@@ -420,7 +434,8 @@ forge fmt
 # Deploy locally on Anvil
 forge script script/DeployDSC.s.sol
 
-# Deploy & verify on Sepolia Testnet
+# Deploy & verify on Sepolia Testnet (load .env first so shell vars resolve)
+source .env
 forge script script/DeployDSC.s.sol --rpc-url $SEPOLIA_RPC_URL --broadcast --verify -vvvv
 ```
 
